@@ -1,0 +1,15 @@
+{
+  "name": "malkiat-monorepo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Malkiat — Atomic P2P Real Estate Closing Protocol for Pakistan (Avalanche Fuji Testnet)",
+  "scripts": {
+    "contracts:compile": "npm --prefix contracts run compile",
+    "contracts:test": "npm --prefix contracts run test",
+    "contracts:node": "npm --prefix contracts run node",
+    "contracts:deploy:local": "npm --prefix contracts run deploy:localhost",
+    "contracts:deploy:fuji": "npm --prefix contracts run deploy:fuji",
+    "frontend:dev": "npm --prefix frontend run dev",
+    "frontend:build": "npm --prefix frontend run build"
+  }
+}

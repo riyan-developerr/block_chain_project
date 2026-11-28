@@ -1,0 +1,30 @@
+{
+  "31337": {
+    "networkName": "localhost",
+    "chainId": 31337,
+    "IdentityRegistry": "0x5FbDB2315678afecb367f032d93F642f64180aa3",
+    "MockPKR": "0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512",
+    "PropertyTitleNFT": "0x9fE46736679d2D9a65F0992F2272dE9f3c7fa6e0",
+    "AtomicPropertyEscrow": "0xCf7Ed3AccA5a467e9e704C703E8D87F634fB0Fc9",
+    "fbrTreasury": "0xA125ccAc4002f27a8Ea0924c39EB394fb6B88190",
+    "dhaTreasury": "0x2626ec74B7E86E8cc04601295540A307cF4e21ca",
+    "bahriaTreasury": "0xaca945e2356032ede9781Da0b07B34d9fb8c5243",
+    "cdaTreasury": "0x11BC4d636E8C34411ACBA31ffeb596c79AA4876f",
+    "demoSeller": "0x70997970C51812dc3A010C7d01b50e0d17dc79C8",
+    "deployedAt": "2026-11-28T02:49:56.025Z"
+  },
+  "43113": {
+    "networkName": "fuji",
+    "chainId": 43113,
+    "IdentityRegistry": "0x640Ffa134896914D455fDb04C27DC39eFF29423B",
+    "MockPKR": "0x7c447BD0A6D4a9a10B7f7B7126f04b029b75B536",
+    "PropertyTitleNFT": "0xAf17c4798b923d0a728f769b9c37885502aD9Ac8",
+    "AtomicPropertyEscrow": "0x69BA97d1E7866a9E5BE170b82b53ed71E69cC41B",
+    "fbrTreasury": "0xA125ccAc4002f27a8Ea0924c39EB394fb6B88190",
+    "dhaTreasury": "0x2626ec74B7E86E8cc04601295540A307cF4e21ca",
+    "bahriaTreasury": "0xaca945e2356032ede9781Da0b07B34d9fb8c5243",
+    "cdaTreasury": "0x11BC4d636E8C34411ACBA31ffeb596c79AA4876f",
+    "demoSeller": "0x2bc437fF5f4Cb4284E694c775DF404eed8e9f8Bf",
+    "deployedAt": "2026-11-28T03:20:24.415Z"
+  }
+}

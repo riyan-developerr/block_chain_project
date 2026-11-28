@@ -1,0 +1,95 @@
+{
+  "$schema": "https://docs.avax.network/schemas/subnet-evm-genesis-v1.json",
+  "_comment": "Malkiat Sovereign Real Estate L1 — Target Permissioned Avalanche L1 Genesis Specification (Post-Fuji MVP Migration)",
+  "config": {
+    "chainId": 92001,
+    "homesteadBlock": 0,
+    "eip150Block": 0,
+    "eip155Block": 0,
+    "eip158Block": 0,
+    "byzantiumBlock": 0,
+    "constantinopleBlock": 0,
+    "petersburgBlock": 0,
+    "istanbulBlock": 0,
+    "muirGlacierBlock": 0,
+    "subnetEVMTimestamp": 0,
+    "feeConfig": {
+      "gasLimit": 20000000,
+      "targetBlockRate": 1,
+      "minBaseFee": 1000000000,
+      "targetGas": 150000000,
+      "baseFeeChangeDenominator": 48,
+      "minBlockGasCost": 0,
+      "maxBlockGasCost": 1000000,
+      "blockGasCostStep": 100000
+    },
+    "contractDeployerAllowListConfig": {
+      "blockTimestamp": 0,
+      "adminAddresses": [
+        "0x1000000000000000000000000000000000000001"
+      ],
+      "managerAddresses": [
+        "0x1000000000000000000000000000000000000002",
+        "0x1000000000000000000000000000000000000003"
+      ],
+      "enabledAddresses": []
+    },
+    "txAllowListConfig": {
+      "blockTimestamp": 0,
+      "adminAddresses": [
+        "0x1000000000000000000000000000000000000001"
+      ],
+      "managerAddresses": [
+        "0x1000000000000000000000000000000000000004"
+      ],
+      "enabledAddresses": []
+    },
+    "feeManagerConfig": {
+      "blockTimestamp": 0,
+      "adminAddresses": [
+        "0x1000000000000000000000000000000000000001"
+      ]
+    },
+    "warpConfig": {
+      "blockTimestamp": 0,
+      "quorumNumerator": 67,
+      "requirePrimaryNetworkSigners": false
+    }
+  },
+  "consortiumValidators": {
+    "description": "Permissioned Validator Set under ACP-77 Sovereign L1 Governance",
+    "members": [
+      { "institution": "Punjab Land Records Authority (PLRA)", "role": "Validator + Land Title Registrar" },
+      { "institution": "Sindh Building Control Authority / Board of Revenue", "role": "Validator + Land Title Registrar" },
+      { "institution": "Capital Development Authority (CDA Islamabad)", "role": "Validator + Urban Registrar" },
+      { "institution": "Federal Board of Revenue (FBR)", "role": "Validator + 236C/236K Tax Treasury & ATL Oracle" },
+      { "institution": "State Bank of Pakistan / 1LINK Raast Gateway", "role": "Validator + Escrowed PKR Settlement Rail" },
+      { "institution": "NADRA Digital Identity Gateway", "role": "KYC Attestation Signer" }
+    ]
+  },
+  "interchainMessaging": {
+    "protocol": "Avalanche Teleporter / ICM (Warp Messaging)",
+    "bridges": [
+      {
+        "sourceChain": "Avalanche C-Chain / Bank Settlement L1",
+        "destinationChain": "Malkiat Real Estate L1 (Chain ID: 92001)",
+        "purpose": "Cross-chain diaspora Roshan Digital Account (RDA) & Raast PKR escrow settlement proofs"
+      }
+    ]
+  },
+  "nonce": "0x0",
+  "timestamp": "0x67477500",
+  "extraData": "0x",
+  "gasLimit": "0x1312d00",
+  "difficulty": "0x0",
+  "mixHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+  "coinbase": "0x0000000000000000000000000000000000000000",
+  "alloc": {
+    "1000000000000000000000000000000000000001": {
+      "balance": "0x52b7d2dcc80cd2e4000000"
+    }
+  },
+  "number": "0x0",
+  "gasUsed": "0x0",
+  "parentHash": "0x0000000000000000000000000000000000000000000000000000000000000000"
+}
