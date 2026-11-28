@@ -83,11 +83,44 @@ export function formatTimestamp(tsSeconds: bigint | number): string {
   });
 }
 
-export const DEAL_STATE_LABELS: Record<number, { label: string; badgeClass: string }> = {
-  0: { label: "NONE", badgeClass: "bg-slate-100 text-slate-600 border-slate-200" },
-  1: { label: "LISTED (OPEN P2P)", badgeClass: "bg-emerald-50 text-emerald-900 border-emerald-200" },
-  2: { label: "STAGE 1: BIYAANA LOCKED", badgeClass: "bg-amber-50 text-amber-900 border-amber-300" },
-  3: { label: "STAGE 2: ESCROW FUNDED", badgeClass: "bg-blue-50 text-blue-900 border-blue-200" },
-  4: { label: "SETTLED ATOMICALLY", badgeClass: "bg-emerald-900 text-white border-emerald-950" },
-  5: { label: "CANCELLED / REFUNDED", badgeClass: "bg-rose-50 text-rose-800 border-rose-200" },
+export const DEAL_STATE_LABELS: Record<
+  number,
+  { label: string; shortLabel: string; badgeClass: string; dotClass: string }
+> = {
+  0: {
+    label: "UNLISTED",
+    shortLabel: "Unlisted",
+    badgeClass: "bg-slate-100 text-slate-700 border-slate-300",
+    dotClass: "bg-slate-400",
+  },
+  1: {
+    label: "STAGE 1 READY • OPEN P2P LISTING",
+    shortLabel: "Listed (Stage 1 Open)",
+    badgeClass: "bg-navy-50 text-navy-900 border-navy-200",
+    dotClass: "bg-navy-600",
+  },
+  2: {
+    label: "STAGE 1 LOCKED • BIYAANA & TITLE FROZEN",
+    shortLabel: "Biyaana Locked (Stage 2 Ready)",
+    badgeClass: "bg-amber-50 text-amber-900 border-amber-300",
+    dotClass: "bg-amber-600",
+  },
+  3: {
+    label: "STAGE 2 FUNDED • READY FOR FINAL SETTLEMENT",
+    shortLabel: "Escrow 100% Funded",
+    badgeClass: "bg-blue-50 text-blue-900 border-blue-300",
+    dotClass: "bg-blue-600",
+  },
+  4: {
+    label: "SETTLED ATOMICALLY • DEED & TAXES CLEARED",
+    shortLabel: "Settled Atomically",
+    badgeClass: "bg-emerald-50 text-emerald-900 border-emerald-300",
+    dotClass: "bg-emerald-600",
+  },
+  5: {
+    label: "CANCELLED / ESCROW REFUNDED",
+    shortLabel: "Cancelled / Refunded",
+    badgeClass: "bg-rose-50 text-rose-900 border-rose-300",
+    dotClass: "bg-rose-600",
+  },
 };

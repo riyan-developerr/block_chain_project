@@ -12,6 +12,7 @@ import {
   Loader2,
   RefreshCw,
   ShieldCheck,
+  Lock,
 } from "lucide-react";
 import { CitizenRecord, PropertyWithOwner } from "@/types/malkiat";
 import {
@@ -366,41 +367,54 @@ export function AuthorityPanel({
 
   return (
     <div className="space-y-6">
-      {/* Sandbox Banner */}
-      <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-xs flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <span className="text-xs font-bold uppercase tracking-wider text-[#064E3B] bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded">
-            Interactive Regulator &amp; Land Authority Sandbox
-          </span>
-          <h2 className="text-xl font-bold text-slate-900 mt-1">
+      {/* Institutional Regulator & Governance Header */}
+      <div className="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-institutional flex flex-wrap items-center justify-between gap-4">
+        <div className="space-y-1">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-navy-800 bg-navy-50 border border-navy-200 px-2.5 py-0.5 rounded">
+              Sovereign Consortium Governance Console
+            </span>
+            <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-800 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded">
+              Reviewer Sandbox Unlocked
+            </span>
+          </div>
+          <h1 className="text-xl sm:text-2xl font-bold text-slate-900">
             NADRA KYC, FBR Active Taxpayer Oracle, Title Minting &amp; Judicial Controls
-          </h2>
-          <p className="text-xs text-slate-600 mt-0.5">
-            On Avalanche Fuji Testnet, reviewer sandbox permissions are enabled so judges can test
-            citizen verification, Filer/Non-Filer tax shifts, Court Stays, and lost-key recovery
-            from any connected wallet.
+          </h1>
+          <p className="text-xs sm:text-sm text-slate-600 max-w-3xl">
+            In production on the Permissioned Avalanche L1 (ACP-77), these operations require
+            multi-agency validator consensus (PLRA, FBR, NADRA, High Court Registrar). On Testnet,
+            sandbox permissions allow auditors to test every compliance state directly.
           </p>
         </div>
 
         {connectedAddress && citizen?.isVerified && (
           <button
+            type="button"
             onClick={handleToggleConnectedFiler}
             disabled={busyCard === "toggleFiler"}
-            className="bg-[#064E3B] hover:bg-emerald-800 text-white text-xs font-bold px-4 py-2.5 rounded-lg inline-flex items-center gap-2 transition"
+            className="bg-navy-900 hover:bg-navy-800 text-white text-xs font-bold px-4 py-3 rounded-xl inline-flex items-center gap-2 transition cursor-pointer shadow-xs shrink-0"
           >
             {busyCard === "toggleFiler" ? (
-              <Loader2 className="w-4 h-4 animate-spin" />
+              <Loader2 className="w-4 h-4 animate-spin text-emerald-400" aria-hidden="true" />
             ) : (
-              <RefreshCw className="w-4 h-4" />
+              <RefreshCw className="w-4 h-4 text-emerald-400" aria-hidden="true" />
             )}
-            1-Click Toggle My FBR Status ({citizen.isTaxFiler ? "Switch to Non-Filer" : "Switch to Filer"})
+            <span>
+              1-Click Toggle My FBR ATL Tier (
+              {citizen.isTaxFiler ? "Switch to Non-Filer" : "Switch to Filer"})
+            </span>
           </button>
         )}
       </div>
 
       {toast && (
-        <div className="p-3.5 rounded-xl bg-emerald-50 border border-emerald-300 text-xs text-emerald-950 flex items-center gap-2 font-medium">
-          <CheckCircle2 className="w-4 h-4 text-[#064E3B] shrink-0" />
+        <div
+          role="status"
+          aria-live="polite"
+          className="p-4 rounded-xl bg-emerald-50 border border-emerald-300 text-xs text-emerald-950 flex items-center gap-2.5 font-semibold"
+        >
+          <CheckCircle2 className="w-4 h-4 text-emerald-700 shrink-0" aria-hidden="true" />
           <span className="break-all">{toast}</span>
         </div>
       )}
@@ -409,284 +423,350 @@ export function AuthorityPanel({
         {/* Card 1: NADRA Verisys Citizen KYC & FBR Status */}
         <form
           onSubmit={handleRegisterCitizen}
-          className="bg-white rounded-xl border border-slate-200 p-6 shadow-xs space-y-4"
+          className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-institutional flex flex-col justify-between"
         >
-          <div className="flex items-center gap-2.5 border-b border-slate-100 pb-3">
-            <div className="p-2 rounded-lg bg-emerald-50 text-[#064E3B]">
-              <Fingerprint className="w-5 h-5" />
-            </div>
-            <div>
-              <h3 className="text-base font-bold text-slate-900">
-                1. NADRA Citizen KYC &amp; FBR ATL Registration
-              </h3>
-              <p className="text-xs text-slate-500">
-                Hashes 13-digit CNIC client-side (<code className="font-mono">keccak256</code>) —
-                zero plaintext PII stored on-chain.
-              </p>
-            </div>
-          </div>
-
           <div>
-            <div className="flex items-center justify-between mb-1">
-              <label className="text-xs font-semibold text-slate-700">Target Citizen Wallet</label>
-              {connectedAddress && (
-                <button
-                  type="button"
-                  onClick={() => setKycWallet(connectedAddress)}
-                  className="text-[11px] font-semibold text-[#064E3B] hover:underline"
-                >
-                  Use My Connected Wallet
-                </button>
-              )}
-            </div>
-            <input
-              type="text"
-              value={kycWallet}
-              onChange={(e) => setKycWallet(e.target.value)}
-              placeholder="0x..."
-              className="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs font-mono"
-              required
-            />
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <div className="flex items-center justify-between mb-1">
-                <label className="text-xs font-semibold text-slate-700">
-                  Pakistani CNIC (13 Digits)
-                </label>
-                <button
-                  type="button"
-                  onClick={generateRandomCnic}
-                  className="text-[11px] font-semibold text-[#064E3B] hover:underline"
-                >
-                  Random CNIC
-                </button>
+            <div className="bg-navy-900 text-white px-5 py-3.5 flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2.5">
+                <div className="p-1.5 rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+                  <Fingerprint className="w-4 h-4" aria-hidden="true" />
+                </div>
+                <div>
+                  <h2 className="text-sm font-bold text-white">
+                    1. NADRA Citizen KYC &amp; FBR ATL Registration
+                  </h2>
+                </div>
               </div>
-              <input
-                type="text"
-                value={cnicFormatted}
-                onChange={(e) => setCnicFormatted(formatCnicInput(e.target.value))}
-                placeholder="35202-1234567-1"
-                className="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm font-mono"
-                required
-              />
+              <span className="text-[10px] font-mono text-emerald-300 uppercase">
+                IdentityRegistry.sol
+              </span>
             </div>
 
-            <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">
-                FBR Active Taxpayer List (ATL)
-              </label>
-              <select
-                value={isFilerSelect ? "filer" : "nonfiler"}
-                onChange={(e) => setIsFilerSelect(e.target.value === "filer")}
-                className="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs font-semibold bg-white"
-              >
-                <option value="filer">FILER — 3% Seller (236C) / 3% Buyer (236K)</option>
-                <option value="nonfiler">NON-FILER — 6% Seller (236C) / 10.5% Buyer (236K)</option>
-              </select>
+            <div className="p-6 space-y-4">
+              <p className="text-xs text-slate-600">
+                Hashes the 13-digit CNIC client-side (<code className="font-mono">keccak256</code>)
+                so zero plaintext PII is ever stored on the blockchain while enforcing 1-CNIC-per-wallet
+                anti-Sybil uniqueness.
+              </p>
+
+              <div>
+                <div className="flex items-center justify-between mb-1">
+                  <label htmlFor="kyc-wallet-input" className="text-xs font-semibold text-slate-700">
+                    Target Citizen Wallet Address
+                  </label>
+                  {connectedAddress && (
+                    <button
+                      type="button"
+                      onClick={() => setKycWallet(connectedAddress)}
+                      className="text-[11px] font-bold text-navy-700 hover:underline cursor-pointer"
+                    >
+                      Use My Connected Wallet
+                    </button>
+                  )}
+                </div>
+                <input
+                  id="kyc-wallet-input"
+                  type="text"
+                  value={kycWallet}
+                  onChange={(e) => setKycWallet(e.target.value)}
+                  placeholder="0x..."
+                  className="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs font-mono"
+                  required
+                />
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <div>
+                  <div className="flex items-center justify-between mb-1">
+                    <label htmlFor="kyc-cnic-input" className="text-xs font-semibold text-slate-700">
+                      Pakistani CNIC (13 Digits)
+                    </label>
+                    <button
+                      type="button"
+                      onClick={generateRandomCnic}
+                      className="text-[11px] font-bold text-navy-700 hover:underline cursor-pointer"
+                    >
+                      Generate Sample CNIC
+                    </button>
+                  </div>
+                  <input
+                    id="kyc-cnic-input"
+                    type="text"
+                    value={cnicFormatted}
+                    onChange={(e) => setCnicFormatted(formatCnicInput(e.target.value))}
+                    placeholder="35202-1234567-1"
+                    className="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm font-mono tabular-nums"
+                    required
+                  />
+                </div>
+
+                <div>
+                  <label htmlFor="kyc-atl-select" className="block text-xs font-semibold text-slate-700 mb-1">
+                    FBR Active Taxpayer List (ATL)
+                  </label>
+                  <select
+                    id="kyc-atl-select"
+                    value={isFilerSelect ? "filer" : "nonfiler"}
+                    onChange={(e) => setIsFilerSelect(e.target.value === "filer")}
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-bold bg-white"
+                  >
+                    <option value="filer">FILER — 3% Seller (236C) / 3% Buyer (236K)</option>
+                    <option value="nonfiler">
+                      NON-FILER — 6% Seller (236C) / 10.5% Buyer (236K)
+                    </option>
+                  </select>
+                </div>
+              </div>
+
+              <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-[11px] font-mono text-slate-700 break-all">
+                <span className="font-sans font-bold text-navy-900 flex items-center gap-1.5 mb-1">
+                  <Lock className="w-3.5 h-3.5 text-emerald-600" aria-hidden="true" />
+                  Client-Side Privacy Hash Preview (keccak256):
+                </span>
+                {cnicHashPreview || "Enter full 13-digit CNIC (XXXXX-XXXXXXX-X)"}
+              </div>
             </div>
           </div>
 
-          <div className="p-3 rounded-lg bg-slate-50 border border-slate-200 text-[11px] font-mono text-slate-600 break-all">
-            <span className="font-sans font-semibold text-slate-700 block mb-0.5">
-              On-Chain Privacy Hash Preview (keccak256):
-            </span>
-            {cnicHashPreview || "Enter full 13-digit CNIC (XXXXX-XXXXXXX-X)"}
+          <div className="px-6 pb-6">
+            <button
+              type="submit"
+              disabled={busyCard === "kyc" || !cnicHashPreview}
+              className="w-full py-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 disabled:opacity-50 text-white text-xs font-bold flex items-center justify-center gap-2 transition cursor-pointer shadow-xs"
+            >
+              {busyCard === "kyc" ? (
+                <>
+                  <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
+                  <span>Recording On-Chain KYC Attestation...</span>
+                </>
+              ) : (
+                <>
+                  <ShieldCheck className="w-4 h-4" aria-hidden="true" />
+                  <span>Register &amp; Verify Citizen Identity</span>
+                </>
+              )}
+            </button>
           </div>
-
-          <button
-            type="submit"
-            disabled={busyCard === "kyc" || !cnicHashPreview}
-            className="w-full py-2.5 rounded-lg bg-[#064E3B] hover:bg-emerald-800 disabled:opacity-50 text-white text-xs font-bold flex items-center justify-center gap-2 transition"
-          >
-            {busyCard === "kyc" ? (
-              <>
-                <Loader2 className="w-4 h-4 animate-spin" /> Recording KYC Attestation...
-              </>
-            ) : (
-              <>
-                <ShieldCheck className="w-4 h-4" /> Register &amp; Verify Citizen Identity
-              </>
-            )}
-          </button>
         </form>
 
         {/* Card 2: Land Registrar Property Title Minting */}
         <form
           onSubmit={handleMintPlot}
-          className="bg-white rounded-xl border border-slate-200 p-6 shadow-xs space-y-4"
+          className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-institutional flex flex-col justify-between"
         >
-          <div className="flex items-center gap-2.5 border-b border-slate-100 pb-3">
-            <div className="p-2 rounded-lg bg-emerald-50 text-[#064E3B]">
-              <Building className="w-5 h-5" />
-            </div>
-            <div>
-              <h3 className="text-base font-bold text-slate-900">
-                2. Land Registrar — Mint Verified Property Title NFT
-              </h3>
-              <p className="text-xs text-slate-500">
-                Pre-filled DHA, Bahria Town &amp; CDA plot templates (recipient must be NADRA
-                verified).
-              </p>
-            </div>
-          </div>
-
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">
-              Quick Housing Authority Template
-            </label>
-            <select
-              value={selectedTemplateId}
-              onChange={(e) => applyTemplate(e.target.value)}
-              className="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs font-semibold bg-slate-50"
-            >
-              {SOCIETY_TEMPLATES.map((tpl) => (
-                <option key={tpl.id} value={tpl.id}>
-                  {tpl.label}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <div className="flex items-center justify-between mb-1">
-                <label className="text-xs font-semibold text-slate-700">Initial Title Owner</label>
-                {connectedAddress && (
-                  <button
-                    type="button"
-                    onClick={() => setMintOwner(connectedAddress)}
-                    className="text-[11px] font-semibold text-[#064E3B] hover:underline"
-                  >
-                    Mine
-                  </button>
-                )}
+            <div className="bg-navy-900 text-white px-5 py-3.5 flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2.5">
+                <div className="p-1.5 rounded-lg bg-navy-700 text-emerald-300 border border-navy-600">
+                  <Building className="w-4 h-4" aria-hidden="true" />
+                </div>
+                <div>
+                  <h2 className="text-sm font-bold text-white">
+                    2. Land Registrar — Mint Verified Property Title Deed
+                  </h2>
+                </div>
               </div>
-              <input
-                type="text"
-                value={mintOwner}
-                onChange={(e) => setMintOwner(e.target.value)}
-                placeholder="0x..."
-                className="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-mono"
-                required
-              />
+              <span className="text-[10px] font-mono text-emerald-300 uppercase">
+                PropertyTitleNFT.sol
+              </span>
             </div>
 
-            <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">
-                Unique Registry Code
-              </label>
-              <input
-                type="text"
-                value={propertyCode}
-                onChange={(e) => setPropertyCode(e.target.value)}
-                className="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-mono"
-                required
-              />
+            <div className="p-6 space-y-4">
+              <p className="text-xs text-slate-600">
+                Allot a verified DHA, Bahria Town, or CDA property title deed (recipient wallet
+                must be NADRA verified in Card 1).
+              </p>
+
+              <div>
+                <label
+                  htmlFor="mint-template-select"
+                  className="block text-xs font-semibold text-slate-700 mb-1"
+                >
+                  Housing Authority Preset Template
+                </label>
+                <select
+                  id="mint-template-select"
+                  value={selectedTemplateId}
+                  onChange={(e) => applyTemplate(e.target.value)}
+                  className="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-slate-50"
+                >
+                  {SOCIETY_TEMPLATES.map((tpl) => (
+                    <option key={tpl.id} value={tpl.id}>
+                      {tpl.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <div>
+                  <div className="flex items-center justify-between mb-1">
+                    <label htmlFor="mint-owner-input" className="text-xs font-semibold text-slate-700">
+                      Initial Title Allottee Wallet
+                    </label>
+                    {connectedAddress && (
+                      <button
+                        type="button"
+                        onClick={() => setMintOwner(connectedAddress)}
+                        className="text-[11px] font-bold text-navy-700 hover:underline cursor-pointer"
+                      >
+                        Use Mine
+                      </button>
+                    )}
+                  </div>
+                  <input
+                    id="mint-owner-input"
+                    type="text"
+                    value={mintOwner}
+                    onChange={(e) => setMintOwner(e.target.value)}
+                    placeholder="0x..."
+                    className="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs font-mono"
+                    required
+                  />
+                </div>
+
+                <div>
+                  <label htmlFor="mint-code-input" className="block text-xs font-semibold text-slate-700 mb-1">
+                    Unique Land Registry Code
+                  </label>
+                  <input
+                    id="mint-code-input"
+                    type="text"
+                    value={propertyCode}
+                    onChange={(e) => setPropertyCode(e.target.value)}
+                    className="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs font-mono"
+                    required
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs">
+                <div>
+                  <label htmlFor="mint-city-input" className="block text-slate-700 font-semibold mb-1">
+                    City
+                  </label>
+                  <input
+                    id="mint-city-input"
+                    type="text"
+                    value={city}
+                    onChange={(e) => setCity(e.target.value)}
+                    className="w-full px-3 py-1.5 rounded-lg border border-slate-300"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="mint-area-input" className="block text-slate-700 font-semibold mb-1">
+                    Measured Area
+                  </label>
+                  <input
+                    id="mint-area-input"
+                    type="text"
+                    value={areaDesc}
+                    onChange={(e) => setAreaDesc(e.target.value)}
+                    className="w-full px-3 py-1.5 rounded-lg border border-slate-300"
+                  />
+                </div>
+                <div className="col-span-2 sm:col-span-1">
+                  <label htmlFor="mint-gis-input" className="block text-slate-700 font-semibold mb-1">
+                    GIS Coordinates
+                  </label>
+                  <input
+                    id="mint-gis-input"
+                    type="text"
+                    value={gisCoords}
+                    onChange={(e) => setGisCoords(e.target.value)}
+                    className="w-full px-3 py-1.5 rounded-lg border border-slate-300 font-mono"
+                  />
+                </div>
+              </div>
             </div>
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 text-xs">
-            <div>
-              <label className="block text-slate-600 font-semibold mb-1">City</label>
-              <input
-                type="text"
-                value={city}
-                onChange={(e) => setCity(e.target.value)}
-                className="w-full px-2.5 py-1.5 rounded border border-slate-300"
-              />
-            </div>
-            <div>
-              <label className="block text-slate-600 font-semibold mb-1">Area</label>
-              <input
-                type="text"
-                value={areaDesc}
-                onChange={(e) => setAreaDesc(e.target.value)}
-                className="w-full px-2.5 py-1.5 rounded border border-slate-300"
-              />
-            </div>
-            <div className="col-span-2 sm:col-span-1">
-              <label className="block text-slate-600 font-semibold mb-1">GIS Lat, Long</label>
-              <input
-                type="text"
-                value={gisCoords}
-                onChange={(e) => setGisCoords(e.target.value)}
-                className="w-full px-2.5 py-1.5 rounded border border-slate-300 font-mono"
-              />
-            </div>
+          <div className="px-6 pb-6">
+            <button
+              type="submit"
+              disabled={busyCard === "mint"}
+              className="w-full py-3 rounded-xl bg-navy-800 hover:bg-navy-700 disabled:opacity-50 text-white text-xs font-bold flex items-center justify-center gap-2 transition cursor-pointer shadow-xs"
+            >
+              {busyCard === "mint" ? (
+                <>
+                  <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
+                  <span>Minting Property Title Deed NFT...</span>
+                </>
+              ) : (
+                <>
+                  <Building className="w-4 h-4 text-emerald-300" aria-hidden="true" />
+                  <span>Mint Official Pakistani Property Title NFT</span>
+                </>
+              )}
+            </button>
           </div>
-
-          <button
-            type="submit"
-            disabled={busyCard === "mint"}
-            className="w-full py-2.5 rounded-lg bg-[#064E3B] hover:bg-emerald-800 disabled:opacity-50 text-white text-xs font-bold flex items-center justify-center gap-2 transition"
-          >
-            {busyCard === "mint" ? (
-              <>
-                <Loader2 className="w-4 h-4 animate-spin" /> Minting Property Title NFT...
-              </>
-            ) : (
-              <>
-                <Building className="w-4 h-4" /> Mint Official Pakistani Property Title NFT
-              </>
-            )}
-          </button>
         </form>
 
         {/* Card 3: High Court Stay / Encumbrance Freeze */}
-        <div className="bg-white rounded-xl border border-slate-200 p-6 shadow-xs space-y-4">
-          <div className="flex items-center gap-2.5 border-b border-slate-100 pb-3">
-            <div className="p-2 rounded-lg bg-rose-50 text-rose-700">
-              <Gavel className="w-5 h-5" />
+        <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-institutional flex flex-col justify-between">
+          <div>
+            <div className="bg-navy-900 text-white px-5 py-3.5 flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2.5">
+                <div className="p-1.5 rounded-lg bg-rose-500/20 text-rose-300 border border-rose-500/30">
+                  <Gavel className="w-4 h-4" aria-hidden="true" />
+                </div>
+                <div>
+                  <h2 className="text-sm font-bold text-white">
+                    3. Judicial High Court Stay / Encumbrance Freeze
+                  </h2>
+                </div>
+              </div>
+              <span className="text-[10px] font-mono text-rose-300 uppercase">
+                LEGAL_STAY_ROLE
+              </span>
             </div>
-            <div>
-              <h3 className="text-base font-bold text-slate-900">
-                3. Judicial High Court Stay / Encumbrance Freeze
-              </h3>
-              <p className="text-xs text-slate-500">
-                Freezes disputed titles instantly; blocks settlement and unlocks 100% Buyer escrow
-                refunds.
+
+            <div className="p-6 space-y-4">
+              <p className="text-xs text-slate-600">
+                Places an immediate on-chain judicial injunction on disputed properties, blocking
+                closing settlement and enabling 100% Buyer escrow refund protection.
               </p>
+
+              <div>
+                <label htmlFor="stay-token-select" className="block text-xs font-semibold text-slate-700 mb-1">
+                  Select Registered Property Title
+                </label>
+                <select
+                  id="stay-token-select"
+                  value={stayTokenId}
+                  onChange={(e) => setStayTokenId(e.target.value)}
+                  className="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-slate-50"
+                >
+                  {allProperties.map((p) => (
+                    <option key={p.details.tokenId.toString()} value={p.details.tokenId.toString()}>
+                      Deed #{p.details.tokenId.toString()} — {p.details.propertyCode}{" "}
+                      {p.details.isEncumbered ? "[JUDICIAL STAY FROZEN]" : "[CLEAR TITLE]"}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label htmlFor="stay-reason-input" className="block text-xs font-semibold text-slate-700 mb-1">
+                  High Court Writ / NAB Reference / Mortgage Lien Citation
+                </label>
+                <input
+                  id="stay-reason-input"
+                  type="text"
+                  value={stayReason}
+                  onChange={(e) => setStayReason(e.target.value)}
+                  className="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs"
+                />
+              </div>
             </div>
           </div>
 
-          <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">
-              Select Registered Property Title
-            </label>
-            <select
-              value={stayTokenId}
-              onChange={(e) => setStayTokenId(e.target.value)}
-              className="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs font-semibold bg-slate-50"
-            >
-              {allProperties.map((p) => (
-                <option key={p.details.tokenId.toString()} value={p.details.tokenId.toString()}>
-                  #{p.details.tokenId.toString()} — {p.details.propertyCode}{" "}
-                  {p.details.isEncumbered ? "[FROZEN]" : "[CLEAR]"}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">
-              Court Order / NAB / Mortgage Lien Reference
-            </label>
-            <input
-              type="text"
-              value={stayReason}
-              onChange={(e) => setStayReason(e.target.value)}
-              className="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs"
-            />
-          </div>
-
-          <div className="grid grid-cols-2 gap-3 pt-1">
+          <div className="px-6 pb-6 grid grid-cols-2 gap-3">
             <button
               type="button"
               onClick={() => handleSetEncumbrance(true)}
               disabled={busyCard === "stay" || allProperties.length === 0}
-              className="py-2.5 px-3 rounded-lg bg-rose-700 hover:bg-rose-800 disabled:opacity-50 text-white text-xs font-bold transition"
+              className="py-3 px-3 rounded-xl bg-rose-700 hover:bg-rose-800 disabled:opacity-50 text-white text-xs font-bold transition cursor-pointer shadow-xs"
             >
               Place Court Stay Freeze
             </button>
@@ -694,7 +774,7 @@ export function AuthorityPanel({
               type="button"
               onClick={() => handleSetEncumbrance(false)}
               disabled={busyCard === "stay" || allProperties.length === 0}
-              className="py-2.5 px-3 rounded-lg border border-emerald-700 text-[#064E3B] hover:bg-emerald-50 disabled:opacity-50 text-xs font-bold transition"
+              className="py-3 px-3 rounded-xl border-2 border-emerald-700 text-emerald-800 hover:bg-emerald-50 disabled:opacity-50 text-xs font-bold transition cursor-pointer"
             >
               Lift Court Stay (Clear Title)
             </button>
@@ -704,85 +784,103 @@ export function AuthorityPanel({
         {/* Card 4: Consortium Lost-Wallet Key Recovery */}
         <form
           onSubmit={handleLostWalletRecovery}
-          className="bg-white rounded-xl border border-slate-200 p-6 shadow-xs space-y-4"
+          className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-institutional flex flex-col justify-between"
         >
-          <div className="flex items-center gap-2.5 border-b border-slate-100 pb-3">
-            <div className="p-2 rounded-lg bg-amber-50 text-amber-800">
-              <KeyRound className="w-5 h-5" />
-            </div>
-            <div>
-              <h3 className="text-base font-bold text-slate-900">
-                4. Consortium Lost-Wallet Key Recovery
-              </h3>
-              <p className="text-xs text-slate-500">
-                Recovers property ownership if a citizen loses wallet keys after biometric NADRA
-                verification.
-              </p>
-            </div>
-          </div>
-
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">
-              Property Title to Recover (Must Not Be Locked in Active Escrow)
-            </label>
-            <select
-              value={recoverTokenId}
-              onChange={(e) => setRecoverTokenId(e.target.value)}
-              className="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs font-semibold bg-slate-50"
+            <div className="bg-navy-900 text-white px-5 py-3.5 flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2.5">
+                <div className="p-1.5 rounded-lg bg-amber-500/20 text-amber-300 border border-amber-500/30">
+                  <KeyRound className="w-4 h-4" aria-hidden="true" />
+                </div>
+                <div>
+                  <h2 className="text-sm font-bold text-white">
+                    4. Consortium Biometric Lost-Wallet Key Recovery
+                  </h2>
+                </div>
+              </div>
+              <span className="text-[10px] font-mono text-amber-300 uppercase">
+                RECOVERY_ROLE
+              </span>
+            </div>
+
+            <div className="p-6 space-y-4">
+              <p className="text-xs text-slate-600">
+                Restores property deed custody if a citizen loses private keys following in-person
+                NADRA biometric verification, recording an immutable{" "}
+                <code className="font-mono">CONSORTIUM_RECOVERY</code> entry in the title lineage.
+              </p>
+
+              <div>
+                <label htmlFor="recover-token-select" className="block text-xs font-semibold text-slate-700 mb-1">
+                  Property Title to Recover (Must Not Be Locked in Active Escrow)
+                </label>
+                <select
+                  id="recover-token-select"
+                  value={recoverTokenId}
+                  onChange={(e) => setRecoverTokenId(e.target.value)}
+                  className="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-slate-50"
+                >
+                  {allProperties.map((p) => (
+                    <option key={p.details.tokenId.toString()} value={p.details.tokenId.toString()}>
+                      Deed #{p.details.tokenId.toString()} — {p.details.propertyCode} (Owner:{" "}
+                      {shortenAddress(p.owner)})
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <div>
+                  <label htmlFor="recover-wallet-input" className="block text-xs font-semibold text-slate-700 mb-1">
+                    New NADRA-Verified Wallet
+                  </label>
+                  <input
+                    id="recover-wallet-input"
+                    type="text"
+                    value={newRecoveryWallet}
+                    onChange={(e) => setNewRecoveryWallet(e.target.value)}
+                    placeholder="0x..."
+                    className="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs font-mono"
+                    required
+                  />
+                </div>
+
+                <div>
+                  <label htmlFor="recover-order-input" className="block text-xs font-semibold text-slate-700 mb-1">
+                    Registrar Recovery Order ID
+                  </label>
+                  <input
+                    id="recover-order-input"
+                    type="text"
+                    value={recoveryOrderRef}
+                    onChange={(e) => setRecoveryOrderRef(e.target.value)}
+                    className="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs font-mono"
+                    required
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="px-6 pb-6">
+            <button
+              type="submit"
+              disabled={busyCard === "recovery" || allProperties.length === 0}
+              className="w-full py-3 rounded-xl bg-navy-900 hover:bg-navy-800 disabled:opacity-50 text-white text-xs font-bold flex items-center justify-center gap-2 transition cursor-pointer shadow-xs"
             >
-              {allProperties.map((p) => (
-                <option key={p.details.tokenId.toString()} value={p.details.tokenId.toString()}>
-                  #{p.details.tokenId.toString()} — {p.details.propertyCode} (Owner:{" "}
-                  {shortenAddress(p.owner)})
-                </option>
-              ))}
-            </select>
+              {busyCard === "recovery" ? (
+                <>
+                  <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
+                  <span>Executing Consortium Recovery...</span>
+                </>
+              ) : (
+                <>
+                  <KeyRound className="w-4 h-4 text-amber-300" aria-hidden="true" />
+                  <span>Recover Property Title to Verified Wallet</span>
+                </>
+              )}
+            </button>
           </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">
-                New NADRA-Verified Wallet
-              </label>
-              <input
-                type="text"
-                value={newRecoveryWallet}
-                onChange={(e) => setNewRecoveryWallet(e.target.value)}
-                placeholder="0x..."
-                className="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs font-mono"
-                required
-              />
-            </div>
-
-            <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">
-                Registrar Recovery Order ID
-              </label>
-              <input
-                type="text"
-                value={recoveryOrderRef}
-                onChange={(e) => setRecoveryOrderRef(e.target.value)}
-                className="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs font-mono"
-                required
-              />
-            </div>
-          </div>
-
-          <button
-            type="submit"
-            disabled={busyCard === "recovery" || allProperties.length === 0}
-            className="w-full py-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 disabled:opacity-50 text-white text-xs font-bold flex items-center justify-center gap-2 transition"
-          >
-            {busyCard === "recovery" ? (
-              <>
-                <Loader2 className="w-4 h-4 animate-spin" /> Executing Consortium Recovery...
-              </>
-            ) : (
-              <>
-                <KeyRound className="w-4 h-4" /> Recover Property Title to Verified Wallet
-              </>
-            )}
-          </button>
         </form>
       </div>
     </div>

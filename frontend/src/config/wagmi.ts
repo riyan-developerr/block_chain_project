@@ -7,8 +7,9 @@ import {
 } from "viem";
 import { privateKeyToAccount } from "viem/accounts";
 
-const FUJI_RPC =
+const UPSTREAM_FUJI_RPC =
   process.env.NEXT_PUBLIC_FUJI_RPC_URL || "https://api.avax-test.network/ext/bc/C/rpc";
+const FUJI_RPC = typeof window !== "undefined" ? "/api/fuji-rpc" : UPSTREAM_FUJI_RPC;
 const LOCAL_HARDHAT_RPC = "http://127.0.0.1:8545";
 
 export const customAvalancheFuji = defineChain({
@@ -20,8 +21,8 @@ export const customAvalancheFuji = defineChain({
     symbol: "AVAX",
   },
   rpcUrls: {
-    default: { http: [FUJI_RPC] },
-    public: { http: [FUJI_RPC] },
+    default: { http: [UPSTREAM_FUJI_RPC] },
+    public: { http: [UPSTREAM_FUJI_RPC] },
   },
   blockExplorers: {
     default: {

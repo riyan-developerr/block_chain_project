@@ -31,8 +31,8 @@ export interface TransferCertificatePayload {
 }
 
 /**
- * Generates and downloads an institutional QR-Verified Digital Property Title Transfer Certificate PDF.
- * Scannable QR links directly to https://testnet.snowtrace.io/tx/<txHash>.
+ * Generates and downloads an institutional QR-Verified Digital Property Title Transfer Certificate PDF
+ * using the Authoritative Navy Blue (#0B1D3A) and Secure Emerald (#047857) design system.
  */
 export async function generateTransferCertificatePDF(
   data: TransferCertificatePayload
@@ -52,21 +52,26 @@ export async function generateTransferCertificatePDF(
     margin: 1,
     width: 280,
     color: {
-      dark: "#064E3B",
+      dark: "#0B1D3A",
       light: "#FFFFFF",
     },
   });
 
-  // Outer Institutional Border
-  doc.setDrawColor(6, 78, 59); // #064E3B Deep Emerald
+  // Outer Institutional Double Border (Authoritative Navy #0B1D3A + Emerald Accent #047857)
+  doc.setDrawColor(11, 29, 58);
   doc.setLineWidth(1.1);
   doc.rect(8, 8, 194, 281);
-  doc.setLineWidth(0.3);
+  doc.setDrawColor(4, 120, 87);
+  doc.setLineWidth(0.35);
   doc.rect(10, 10, 190, 277);
 
-  // Header Banner (#064E3B)
-  doc.setFillColor(6, 78, 59);
+  // Header Banner (#0B1D3A Deep Sovereign Navy)
+  doc.setFillColor(11, 29, 58);
   doc.rect(10, 10, 190, 32, "F");
+
+  // Emerald Accent Stripe under Header
+  doc.setFillColor(4, 120, 87);
+  doc.rect(10, 41, 190, 1.5, "F");
 
   doc.setTextColor(255, 255, 255);
   doc.setFont("helvetica", "bold");
@@ -76,30 +81,30 @@ export async function generateTransferCertificatePDF(
   doc.setFont("helvetica", "normal");
   doc.setFontSize(9.5);
   doc.text(
-    "ATOMIC P2P TITLE DEED TRANSFER & FBR SECTION 236C / 236K TAX CLEARANCE CERTIFICATE",
+    "ATOMIC P2P TITLE DEED CONVEYANCE & FBR SECTION 236C / 236K TAX CLEARANCE DEED",
     16,
     29
   );
   doc.setFontSize(8);
-  doc.setTextColor(209, 250, 229);
+  doc.setTextColor(167, 243, 208);
   doc.text(
-    `AVALANCHE FUJI C-CHAIN TESTNET (CHAIN ID: ${data.chainId})  |  SUB-SECOND ATOMIC SETTLEMENT`,
+    `AVALANCHE FUJI C-CHAIN TESTNET (CHAIN ID: ${data.chainId})  |  DETERMINISTIC SUB-2S ATOMIC SETTLEMENT`,
     16,
     36
   );
 
   // Certificate Meta Row
-  doc.setFillColor(248, 250, 252);
+  doc.setFillColor(240, 245, 255);
   doc.rect(12, 45, 186, 15, "F");
-  doc.setDrawColor(226, 232, 240);
+  doc.setDrawColor(194, 214, 255);
   doc.rect(12, 45, 186, 15, "S");
 
-  doc.setTextColor(15, 23, 42);
+  doc.setTextColor(11, 29, 58);
   doc.setFont("helvetica", "bold");
   doc.setFontSize(8.5);
-  doc.text(`CERTIFICATE NO: MLK-PK-${String(data.dealId).padStart(5, "0")}`, 16, 51.5);
+  doc.text(`INSTRUMENT NO: MLK-PK-${String(data.dealId).padStart(5, "0")}`, 16, 51.5);
   doc.text(`TITLE DEED NFT ID: #${String(data.tokenId)}`, 86, 51.5);
-  doc.text(`SETTLED: ${formatTimestamp(data.settledAt)}`, 136, 51.5);
+  doc.text(`EXECUTED: ${formatTimestamp(data.settledAt)}`, 136, 51.5);
 
   doc.setFont("helvetica", "normal");
   doc.setFontSize(8);
@@ -112,12 +117,12 @@ export async function generateTransferCertificatePDF(
 
   // Section 1: Property Particulars
   let y = 68;
-  doc.setFillColor(6, 78, 59);
+  doc.setFillColor(11, 29, 58);
   doc.rect(12, y - 5, 186, 7, "F");
   doc.setTextColor(255, 255, 255);
   doc.setFont("helvetica", "bold");
   doc.setFontSize(9);
-  doc.text("1. REGISTERED IMMOVABLE PROPERTY PARTICULARS", 15, y);
+  doc.text("1. REGISTERED IMMOVABLE PROPERTY PARTICULARS (FARD-E-MALKIAT)", 15, y);
 
   y += 8;
   doc.setTextColor(15, 23, 42);
@@ -133,7 +138,7 @@ export async function generateTransferCertificatePDF(
     doc.setTextColor(71, 85, 105);
     doc.text(l1, 15, y);
     doc.setFont("helvetica", "bold");
-    doc.setTextColor(15, 23, 42);
+    doc.setTextColor(11, 29, 58);
     doc.text(v1, 48, y);
 
     doc.setFont("helvetica", "bold");
@@ -147,7 +152,7 @@ export async function generateTransferCertificatePDF(
 
   // Section 2: NADRA-Verified Parties & CNIC Hashes
   y += 4;
-  doc.setFillColor(6, 78, 59);
+  doc.setFillColor(11, 29, 58);
   doc.rect(12, y - 5, 186, 7, "F");
   doc.setTextColor(255, 255, 255);
   doc.setFont("helvetica", "bold");
@@ -161,7 +166,7 @@ export async function generateTransferCertificatePDF(
   doc.rect(12, y - 4, 186, 18, "FD");
   doc.setFont("helvetica", "bold");
   doc.setFontSize(8.5);
-  doc.setTextColor(6, 78, 59);
+  doc.setTextColor(11, 29, 58);
   doc.text(
     `TRANSFEROR (SELLER)  —  FBR ATL STATUS: ${data.sellerIsFiler ? "ACTIVE TAXPAYER (FILER - 3%)" : "NON-FILER (6%)"}`,
     15,
@@ -178,7 +183,7 @@ export async function generateTransferCertificatePDF(
   doc.rect(12, y - 4, 186, 18, "FD");
   doc.setFont("helvetica", "bold");
   doc.setFontSize(8.5);
-  doc.setTextColor(6, 78, 59);
+  doc.setTextColor(4, 120, 87);
   doc.text(
     `TRANSFEREE (BUYER / NEW REGISTERED OWNER)  —  FBR ATL STATUS: ${data.buyerIsFiler ? "ACTIVE TAXPAYER (FILER - 3%)" : "NON-FILER (10.5%)"}`,
     15,
@@ -192,7 +197,7 @@ export async function generateTransferCertificatePDF(
 
   // Section 3: Financial & Statutory FBR Tax Split Ledger
   y += 23;
-  doc.setFillColor(6, 78, 59);
+  doc.setFillColor(11, 29, 58);
   doc.rect(12, y - 5, 186, 7, "F");
   doc.setTextColor(255, 255, 255);
   doc.setFont("helvetica", "bold");
@@ -245,7 +250,7 @@ export async function generateTransferCertificatePDF(
     }
     doc.setFont("helvetica", idx === 3 || idx === 6 ? "bold" : "normal");
     doc.setFontSize(8.2);
-    doc.setTextColor(idx === 6 ? 6 : 15, idx === 6 ? 78 : 23, idx === 6 ? 59 : 42);
+    doc.setTextColor(idx === 6 ? 4 : 15, idx === 6 ? 120 : 23, idx === 6 ? 87 : 42);
     doc.text(item, 15, y);
     doc.setFont("helvetica", "bold");
     doc.text(pkrStr, 118, y);
@@ -258,9 +263,9 @@ export async function generateTransferCertificatePDF(
 
   // Section 4: QR Verification & Cryptographic Attestation Box
   y += 6;
-  doc.setDrawColor(6, 78, 59);
+  doc.setDrawColor(4, 120, 87);
   doc.setLineWidth(0.5);
-  doc.setFillColor(240, 253, 244);
+  doc.setFillColor(236, 253, 245);
   doc.rect(12, y - 3, 186, 50, "FD");
 
   // Add QR Image on the right
@@ -268,36 +273,36 @@ export async function generateTransferCertificatePDF(
 
   doc.setFont("helvetica", "bold");
   doc.setFontSize(10);
-  doc.setTextColor(6, 78, 59);
-  doc.text("CRYPTOGRAPHICALLY VERIFIED ON AVALANCHE SNOWTRACE", 16, y + 5);
+  doc.setTextColor(11, 29, 58);
+  doc.text("CRYPTOGRAPHICALLY SEALED & VERIFIED ON AVALANCHE", 16, y + 5);
 
   doc.setFont("helvetica", "normal");
   doc.setFontSize(8.2);
   doc.setTextColor(30, 41, 59);
   doc.text(
-    "This Digital Title Deed certifies that ownership of the above property NFT, net seller proceeds,",
+    "Pursuant to the Transfer of Property Act 1882 & Income Tax Ordinance 2001 (Sec. 236C & 236K),",
     16,
     y + 12
   );
   doc.text(
-    "FBR Sections 236C & 236K withholding taxes, and society transfer fees settled atomically in a",
+    "this Digital Title Deed certifies that property ownership, net seller proceeds, FBR taxes, and",
     16,
     y + 17
   );
   doc.text(
-    "single deterministic transaction on the Avalanche blockchain with zero double-spending risk.",
+    "society transfer fees settled atomically in a single deterministic transaction on Avalanche.",
     16,
     y + 22
   );
 
   doc.setFont("helvetica", "bold");
   doc.setFontSize(8);
-  doc.setTextColor(6, 78, 59);
+  doc.setTextColor(4, 120, 87);
   doc.text("Scan QR Code or open Snowtrace Explorer URL:", 16, y + 30);
 
   doc.setFont("courier", "normal");
   doc.setFontSize(7);
-  doc.setTextColor(15, 23, 42);
+  doc.setTextColor(11, 29, 58);
   const displayUrl = txUrl.length > 78 ? `${txUrl.slice(0, 78)}...` : txUrl;
   doc.textWithLink(displayUrl, 16, y + 35.5, { url: txUrl });
 
@@ -305,7 +310,7 @@ export async function generateTransferCertificatePDF(
   doc.setFontSize(7.5);
   doc.setTextColor(71, 85, 105);
   doc.text(
-    "Digitally Sealed by Malkiat AtomicPropertyEscrow Smart Contract — No Manual Patwari / Deed Writer Required.",
+    "Digitally Sealed by Malkiat AtomicPropertyEscrow Smart Contract — Zero Double-Selling or Tax Leakage.",
     16,
     y + 42.5
   );

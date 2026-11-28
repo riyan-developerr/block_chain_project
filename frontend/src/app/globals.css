@@ -3,32 +3,93 @@
 @tailwind utilities;
 
 :root {
+  --navy-authoritative: #0B1D3A;
+  --navy-deep: #061022;
+  --blue-action: #1D4ED8;
+  --emerald-secure: #047857;
   --emerald-gov: #064E3B;
-  --slate-bg: #F8FAFC;
+  --slate-bg: #F4F7FB;
+  --surface-card: #FFFFFF;
+}
+
+html {
+  scroll-behavior: smooth;
 }
 
 body {
   background-color: var(--slate-bg);
   color: #0F172A;
-  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11", "tnum";
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  line-height: 1.5;
+}
+
+/* Accessible keyboard focus ring for all interactive controls */
+@layer base {
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline: 2px solid #1D4ED8;
+    outline-offset: 2px;
+  }
+}
+
+/* Tabular numeric alignment for financial ledgers and tax figures */
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Legal document reader typography for optimal readability */
+.legal-document-prose {
+  font-family: Georgia, Cambria, "Times New Roman", Times, serif;
+  line-height: 1.75;
+  color: #1E293B;
+  letter-spacing: 0.005em;
+}
+
+/* Hero confetti float */
+@keyframes malkiat-float {
+  0%,
+  100% {
+    transform: translateY(0) rotate(var(--r, 0deg));
+  }
+  50% {
+    transform: translateY(-10px) rotate(var(--r, 0deg));
+  }
+}
+
+.malkiat-float {
+  animation: malkiat-float 6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .malkiat-float {
+    animation: none;
+  }
+}
+
+html {
+  scroll-behavior: smooth;
 }
 
 /* Institutional scrollbar */
 ::-webkit-scrollbar {
-  width: 7px;
-  height: 7px;
+  width: 8px;
+  height: 8px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #F1F5F9;
+  background: #EEF2F6;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #CBD5E1;
+  background: #94A3B8;
   border-radius: 4px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #94A3B8;
+  background: #64748B;
 }

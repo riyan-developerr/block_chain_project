@@ -15,7 +15,9 @@ contracts/artifacts/
 contracts/typechain-types/
 contracts/coverage/
 
-# Next.js build outputs
+# Next.js & Vercel build outputs
+.vercel/
+frontend/.vercel/
 frontend/.next/
 frontend/out/
 frontend/build/

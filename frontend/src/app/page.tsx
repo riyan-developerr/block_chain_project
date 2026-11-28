@@ -3,17 +3,17 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { useAccount, useReadContract } from "wagmi";
 import {
-  Building2,
-  Scale,
-  FolderKanban,
   ShieldCheck,
-  Zap,
-  TrendingDown,
+  Lock,
+  Landmark,
+  Gavel,
   AlertCircle,
   Terminal,
-  Wallet,
+  FolderKanban,
 } from "lucide-react";
 import { Navbar } from "@/components/Navbar";
+import { Hero } from "@/components/Hero";
+import { HowItWorks } from "@/components/HowItWorks";
 import { Marketplace } from "@/components/Marketplace";
 import { DealRoom } from "@/components/DealRoom";
 import { MyProperties } from "@/components/MyProperties";
@@ -34,12 +34,11 @@ import {
 } from "@/types/malkiat";
 import { formatPakistaniUnits } from "@/lib/format";
 
-type ActiveTab = "marketplace" | "dealroom" | "properties" | "authority";
+type WorkspacePanel = "my-deeds" | "authority";
 
 export default function HomePage() {
   const { address, chainId: walletChainId, isConnected } = useAccount();
 
-  // Default to Fuji (43113) if deployed there; otherwise default to Live Local EVM (31337) so the app works immediately out-of-the-box!
   const initialDefaultChain = useMemo(() => {
     const fujiAddrs = getContractAddresses(43113);
     if (isProtocolDeployedOnChain(fujiAddrs)) return 43113;
@@ -50,6 +49,9 @@ export default function HomePage() {
 
   const [selectedChainId, setSelectedChainId] = useState<number>(initialDefaultChain);
   const [showWalletModal, setShowWalletModal] = useState<boolean>(false);
+  const [showRaastModal, setShowRaastModal] = useState<boolean>(false);
+  const [workspacePanel, setWorkspacePanel] = useState<WorkspacePanel>("my-deeds");
+  const [selectedDealId, setSelectedDealId] = useState<bigint | null>(null);
   const [isClient, setIsClient] = useState<boolean>(false);
 
   useEffect(() => {
@@ -66,10 +68,7 @@ export default function HomePage() {
   const addresses = useMemo(() => getContractAddresses(activeChainId), [activeChainId]);
   const deployed = isProtocolDeployedOnChain(addresses);
 
-  const [activeTab, setActiveTab] = useState<ActiveTab>("marketplace");
-  const [selectedDealId, setSelectedDealId] = useState<bigint | null>(null);
-
-  // Read Connected Citizen KYC & FBR Status (explicitly pinned to activeChainId!)
+  // On-Chain Reads
   const { data: rawCitizen, refetch: refetchCitizen } = useReadContract({
     chainId: activeChainId,
     address: addresses.IdentityRegistry,
@@ -81,7 +80,6 @@ export default function HomePage() {
     },
   });
 
-  // Read Connected Wallet mPKR Balance
   const { data: rawPkrBalance, refetch: refetchPkr } = useReadContract({
     chainId: activeChainId,
     address: addresses.MockPKR,
@@ -93,7 +91,6 @@ export default function HomePage() {
     },
   });
 
-  // Batch Read All Properties
   const { data: rawAllProperties, refetch: refetchProperties } = useReadContract({
     chainId: activeChainId,
     address: addresses.PropertyTitleNFT,
@@ -104,7 +101,6 @@ export default function HomePage() {
     },
   });
 
-  // Batch Read All Deals
   const { data: rawAllDeals, refetch: refetchDeals } = useReadContract({
     chainId: activeChainId,
     address: addresses.AtomicPropertyEscrow,
@@ -153,20 +149,42 @@ export default function HomePage() {
       .reduce((acc, d) => acc + (d.pricePKR * 400n) / 10000n, 0n);
   }, [deals]);
 
-  const activeEscrowsCount = deals.filter(
-    (d) => d.state === 1 || d.state === 2 || d.state === 3
-  ).length;
+  const settledDealsCount = deals.filter((d) => d.state === 4).length;
 
-  function handleOpenDeal(dealId: bigint) {
-    setSelectedDealId(dealId);
-    setActiveTab("dealroom");
+  function scrollToId(id: string) {
     if (typeof window !== "undefined") {
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
     }
   }
 
+  function handleNavigateSection(
+    section: "how-it-works" | "properties" | "deal-room" | "my-deeds" | "authority"
+  ) {
+    if (section === "my-deeds") {
+      setWorkspacePanel("my-deeds");
+      scrollToId("workspace");
+      return;
+    }
+    if (section === "authority") {
+      setWorkspacePanel("authority");
+      scrollToId("workspace");
+      return;
+    }
+    scrollToId(section);
+  }
+
+  function handleSelectDealFromCard(dealId: bigint) {
+    setSelectedDealId(dealId);
+    scrollToId("deal-room");
+  }
+
+  function handleGoToAuthority() {
+    setWorkspacePanel("authority");
+    scrollToId("workspace");
+  }
+
   return (
-    <div className="min-h-screen flex flex-col bg-slate-50">
+    <div className="min-h-screen flex flex-col bg-slate-50 text-slate-900">
       <Navbar
         citizen={citizen}
         pkrBalance={pkrBalance}
@@ -175,170 +193,118 @@ export default function HomePage() {
         onSelectChainId={setSelectedChainId}
         showWalletModal={showWalletModal}
         setShowWalletModal={setShowWalletModal}
+        showRaastModal={showRaastModal}
+        setShowRaastModal={setShowRaastModal}
         onRefreshData={refreshAll}
-        onNavigateTab={setActiveTab}
+        onNavigateSection={handleNavigateSection}
       />
 
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
-        {/* Quick Start Connect Banner when not connected */}
-        {!isConnected && deployed && (
-          <div className="bg-emerald-50 rounded-xl border border-emerald-200 p-4 flex flex-wrap items-center justify-between gap-4">
-            <div className="text-xs text-emerald-950">
-              <strong className="text-sm block text-[#064E3B]">
-                Live Smart Contracts Ready ({allProperties.length} Seeded Pakistani Plots Loaded)
-              </strong>
-              Connect an <strong>Instant Demo Wallet</strong> (zero browser extensions needed) or{" "}
-              <strong>Core Wallet / MetaMask</strong> to pay 10% Biyaana, settle Stage 2 atomically,
-              and download your QR-verified Transfer Deed PDF!
+      {/* 1. Hero Section */}
+      <Hero
+        totalDeeds={allProperties.length}
+        onExplore={() => scrollToId("properties")}
+        onHowItWorks={() => scrollToId("how-it-works")}
+      />
+
+      {/* Optional Undeployed Chain Alert */}
+      {!deployed && (
+        <div className="max-w-6xl w-full mx-auto px-4 sm:px-6 pt-8">
+          <div
+            role="alert"
+            className="bg-white rounded-2xl border border-amber-300 p-5 flex flex-wrap items-center justify-between gap-4"
+          >
+            <div className="flex items-start gap-3">
+              <AlertCircle className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
+              <div>
+                <h2 className="text-sm font-bold text-slate-900">
+                  Selected Network Has No Deployed Contracts Yet
+                </h2>
+                <p className="text-xs text-slate-600 mt-0.5">
+                  Switch to Avalanche Fuji (43113) or deploy locally using{" "}
+                  <code className="font-mono">npx hardhat run scripts/deploy.ts</code>.
+                </p>
+              </div>
             </div>
             <button
               type="button"
-              onClick={() => setShowWalletModal(true)}
-              className="bg-[#064E3B] hover:bg-emerald-800 text-white text-xs font-bold px-4 py-2.5 rounded-lg inline-flex items-center gap-2 transition cursor-pointer shrink-0"
+              onClick={() => setSelectedChainId(43113)}
+              className="px-4 py-2 rounded-full bg-navy-900 text-white text-xs font-semibold hover:bg-navy-800 cursor-pointer"
             >
-              <Wallet className="w-4 h-4" />
-              Connect Wallet Now
+              Switch to Avalanche Fuji (43113)
             </button>
           </div>
-        )}
+        </div>
+      )}
 
-        {/* Deployment Guidance Banner if Fuji Selected Before Deploying */}
-        {!deployed && (
-          <div className="bg-white rounded-xl border-2 border-amber-300 p-5 shadow-xs space-y-3">
-            <div className="flex items-start justify-between gap-4 flex-wrap">
-              <div className="flex items-start gap-3">
-                <AlertCircle className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
-                <div>
-                  <h3 className="text-sm font-bold text-slate-900">
-                    Avalanche Fuji (43113) Contracts Not Yet Deployed — Or Use Live Local EVM (31337) Now!
-                  </h3>
-                  <p className="text-xs text-slate-600 mt-1 max-w-3xl">
-                    To deploy to public Avalanche Fuji Testnet, add <code className="font-mono">PRIVATE_KEY</code> in{" "}
-                    <code className="font-mono">contracts/.env</code> and run the command below. To
-                    test the live contracts immediately right now, click{" "}
-                    <strong>Use Live Local EVM (31337)</strong>!
-                  </p>
-                </div>
-              </div>
+      {/* 2. Sequential 4-Step Protocol Guide */}
+      <HowItWorks
+        isConnected={isConnected}
+        citizen={citizen}
+        pkrBalance={pkrBalance}
+        settledCount={settledDealsCount}
+        onConnect={() => setShowWalletModal(true)}
+        onOpenRaast={() => setShowRaastModal(true)}
+        onGoToRegulator={handleGoToAuthority}
+        onGoToDealRoom={() => scrollToId("deal-room")}
+      />
 
-              <button
-                type="button"
-                onClick={() => setSelectedChainId(31337)}
-                className="px-4 py-2 rounded-lg bg-[#064E3B] text-white text-xs font-bold hover:bg-emerald-800 shrink-0 cursor-pointer"
-              >
-                Use Live Local EVM (31337) Now →
-              </button>
-            </div>
-
-            <div className="p-3 rounded-lg bg-slate-900 text-emerald-300 font-mono text-xs flex items-center gap-2 overflow-x-auto">
-              <Terminal className="w-4 h-4 shrink-0 text-slate-400" />
-              <span>cd contracts &amp;&amp; npx hardhat run scripts/deploy.ts --network fuji</span>
-            </div>
-          </div>
-        )}
-
-        {/* Executive Institutional Metrics Strip */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          <div className="bg-white rounded-xl border border-slate-200 p-4 shadow-xs">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
-              Digitized Property Deeds
-            </span>
-            <div className="mt-1 flex items-baseline justify-between">
-              <span className="text-2xl font-bold text-slate-900">{allProperties.length}</span>
-              <span className="text-xs text-[#064E3B] font-semibold">Restricted ERC-721</span>
-            </div>
-          </div>
-
-          <div className="bg-white rounded-xl border border-slate-200 p-4 shadow-xs">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
-              Active P2P Closing Escrows
-            </span>
-            <div className="mt-1 flex items-baseline justify-between">
-              <span className="text-2xl font-bold text-slate-900">{activeEscrowsCount}</span>
-              <span className="text-xs text-amber-800 font-semibold">Biyaana Anti-Fraud Lock</span>
-            </div>
-          </div>
-
-          <div className="bg-white rounded-xl border border-slate-200 p-4 shadow-xs">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1">
-              <TrendingDown className="w-3.5 h-3.5 text-[#064E3B]" />
-              Broker Commissions Saved
-            </span>
-            <div className="mt-1 flex items-baseline justify-between">
-              <span className="text-xl font-bold text-[#064E3B]">
-                {formatPakistaniUnits(totalBrokerSaved)}
+      {/* 3. Direct P2P Properties Marketplace Section */}
+      <section id="properties" className="scroll-mt-16 py-16 sm:py-20 border-b border-slate-200/80">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 space-y-8">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <span className="text-xs font-semibold uppercase tracking-widest text-emerald-700">
+                Section 01 • Direct P2P Marketplace
               </span>
-              <span className="text-xs text-slate-500">0% Middlemen</span>
+              <h2 className="mt-2 text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
+                Verified Pakistani Properties
+              </h2>
+              <p className="mt-1.5 text-sm sm:text-base text-slate-600 max-w-2xl">
+                Every listed deed is verified on-chain against court stays and double-selling. Pick
+                a property to review its live FBR tax split and close directly.
+              </p>
             </div>
+            {totalBrokerSaved > 0n && (
+              <div className="text-left sm:text-right">
+                <span className="text-xs text-slate-500 block">
+                  Broker Commissions Saved Across Listings
+                </span>
+                <span className="text-lg font-bold text-emerald-700 tabular-nums">
+                  {formatPakistaniUnits(totalBrokerSaved)}
+                </span>
+              </div>
+            )}
           </div>
 
-          <div className="bg-white rounded-xl border border-slate-200 p-4 shadow-xs">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1">
-              <Zap className="w-3.5 h-3.5 text-[#064E3B]" />
-              Settlement Finality
-            </span>
-            <div className="mt-1 flex items-baseline justify-between">
-              <span className="text-2xl font-bold text-slate-900">&lt; 2.0 sec</span>
-              <span className="text-xs text-[#064E3B] font-semibold">236C &amp; 236K Auto-Split</span>
-            </div>
-          </div>
-        </div>
-
-        {/* Navigation Tabs */}
-        <div className="bg-white rounded-xl border border-slate-200 p-1.5 shadow-xs flex flex-wrap gap-1.5">
-          {[
-            {
-              id: "marketplace" as const,
-              label: "1. P2P Property Marketplace",
-              icon: Building2,
-            },
-            {
-              id: "dealroom" as const,
-              label: "2. 2-Stage Atomic Deal Room",
-              icon: Scale,
-            },
-            {
-              id: "properties" as const,
-              label: "3. My Deeds & Lineage",
-              icon: FolderKanban,
-            },
-            {
-              id: "authority" as const,
-              label: "4. Authority & Regulator Sandbox",
-              icon: ShieldCheck,
-            },
-          ].map((tab) => {
-            const Icon = tab.icon;
-            const active = activeTab === tab.id;
-            return (
-              <button
-                type="button"
-                key={tab.id}
-                onClick={() => setActiveTab(tab.id)}
-                className={`flex-1 min-w-[200px] py-2.5 px-4 rounded-lg text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition cursor-pointer ${
-                  active
-                    ? "bg-[#064E3B] text-white shadow-xs"
-                    : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
-                }`}
-              >
-                <Icon className="w-4 h-4" />
-                {tab.label}
-              </button>
-            );
-          })}
-        </div>
-
-        {activeTab === "marketplace" && (
           <Marketplace
             deals={deals}
             propertiesMap={propertiesMap}
             connectedAddress={address}
-            onSelectDeal={handleOpenDeal}
-            onGoToAuthority={() => setActiveTab("authority")}
+            onSelectDeal={handleSelectDealFromCard}
+            onGoToAuthority={handleGoToAuthority}
           />
-        )}
+        </div>
+      </section>
 
-        {activeTab === "dealroom" && (
+      {/* 4. 2-Stage Atomic Closing & Escrow Room Section */}
+      <section
+        id="deal-room"
+        className="scroll-mt-16 py-16 sm:py-20 bg-white border-b border-slate-200/80"
+      >
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 space-y-8">
+          <div>
+            <span className="text-xs font-semibold uppercase tracking-widest text-emerald-700">
+              Section 02 • Atomic Escrow Engine
+            </span>
+            <h2 className="mt-2 text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
+              2-Stage Property Closing Room
+            </h2>
+            <p className="mt-1.5 text-sm sm:text-base text-slate-600 max-w-2xl">
+              Execute Stage 1 (10% Biyaana title lock) and Stage 2 (1-click atomic settlement of
+              principal, FBR Section 236C/236K taxes, Society NOC fee, and digital Title Deed).
+            </p>
+          </div>
+
           <DealRoom
             deals={deals}
             selectedDealId={selectedDealId}
@@ -351,45 +317,156 @@ export default function HomePage() {
             activeChainId={activeChainId}
             onOpenConnectModal={() => setShowWalletModal(true)}
             onRefreshData={refreshAll}
-            onGoToAuthority={() => setActiveTab("authority")}
+            onGoToAuthority={handleGoToAuthority}
           />
-        )}
+        </div>
+      </section>
 
-        {activeTab === "properties" && (
-          <MyProperties
-            allProperties={allProperties}
-            connectedAddress={address}
-            citizen={citizen}
-            addresses={addresses}
-            activeChainId={activeChainId}
-            onOpenConnectModal={() => setShowWalletModal(true)}
-            onRefreshData={refreshAll}
-            onSelectDeal={handleOpenDeal}
-            onGoToAuthority={() => setActiveTab("authority")}
-          />
-        )}
+      {/* 5. Citizen Portfolio & Regulator Sandbox Section */}
+      <section id="workspace" className="scroll-mt-16 py-16 sm:py-20 border-b border-slate-200/80">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 space-y-8">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+            <div>
+              <span className="text-xs font-semibold uppercase tracking-widest text-emerald-700">
+                Section 03 • Ownership &amp; Governance
+              </span>
+              <h2 className="mt-2 text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
+                {workspacePanel === "my-deeds"
+                  ? "My Property Deeds & Title Lineage"
+                  : "Regulator & Authority Sandbox"}
+              </h2>
+              <p className="mt-1.5 text-sm text-slate-600 max-w-xl">
+                {workspacePanel === "my-deeds"
+                  ? "Inspect immutable Fard-e-Malkiat chain-of-custody history or list your owned title deeds directly P2P."
+                  : "Verify NADRA CNIC hashes, toggle FBR Filer/Non-Filer status, mint demo DHA/Bahria/CDA plots, or test judicial stays and key recovery."}
+              </p>
+            </div>
 
-        {activeTab === "authority" && (
-          <AuthorityPanel
-            connectedAddress={address}
-            citizen={citizen}
-            allProperties={allProperties}
-            addresses={addresses}
-            activeChainId={activeChainId}
-            onOpenConnectModal={() => setShowWalletModal(true)}
-            onRefreshData={refreshAll}
-          />
-        )}
-      </main>
-
-      <footer className="bg-white border-t border-slate-200 mt-12 py-5">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-wrap items-center justify-between gap-4 text-xs text-slate-500">
-          <div>
-            <strong className="text-slate-800">Malkiat Protocol</strong> — Atomic P2P Real Estate
-            Closing &amp; FBR Tax Settlement Engine for Pakistan (Avalanche Fuji Testnet • 43113)
+            {/* Clean 2-Option Segmented Pill Switcher */}
+            <div
+              role="tablist"
+              aria-label="Ownership and Regulator Tools"
+              className="inline-flex rounded-full bg-slate-200/80 p-1 self-start sm:self-auto"
+            >
+              <button
+                type="button"
+                role="tab"
+                aria-selected={workspacePanel === "my-deeds"}
+                onClick={() => setWorkspacePanel("my-deeds")}
+                className={`inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs sm:text-sm font-semibold transition cursor-pointer ${
+                  workspacePanel === "my-deeds"
+                    ? "bg-white text-slate-900 shadow-xs"
+                    : "text-slate-600 hover:text-slate-900"
+                }`}
+              >
+                <FolderKanban className="w-4 h-4" aria-hidden="true" />
+                <span>My Deeds &amp; Lineage</span>
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={workspacePanel === "authority"}
+                onClick={() => setWorkspacePanel("authority")}
+                className={`inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs sm:text-sm font-semibold transition cursor-pointer ${
+                  workspacePanel === "authority"
+                    ? "bg-white text-slate-900 shadow-xs"
+                    : "text-slate-600 hover:text-slate-900"
+                }`}
+              >
+                <ShieldCheck className="w-4 h-4" aria-hidden="true" />
+                <span>Regulator Sandbox</span>
+              </button>
+            </div>
           </div>
-          <div>
-            Production Migration Path: Permissioned Sovereign Avalanche L1 (ACP-77) + Teleporter ICM
+
+          {workspacePanel === "my-deeds" ? (
+            <MyProperties
+              allProperties={allProperties}
+              connectedAddress={address}
+              citizen={citizen}
+              addresses={addresses}
+              activeChainId={activeChainId}
+              onOpenConnectModal={() => setShowWalletModal(true)}
+              onRefreshData={refreshAll}
+              onSelectDeal={handleSelectDealFromCard}
+              onGoToAuthority={() => setWorkspacePanel("authority")}
+            />
+          ) : (
+            <AuthorityPanel
+              connectedAddress={address}
+              citizen={citizen}
+              allProperties={allProperties}
+              addresses={addresses}
+              activeChainId={activeChainId}
+              onOpenConnectModal={() => setShowWalletModal(true)}
+              onRefreshData={refreshAll}
+            />
+          )}
+        </div>
+      </section>
+
+      {/* 6. Institutional Architecture & Security Guarantees */}
+      <section className="py-16 bg-white">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+            <div className="space-y-2">
+              <div className="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center">
+                <Lock className="w-4 h-4" aria-hidden="true" />
+              </div>
+              <h3 className="text-base font-bold text-slate-900">
+                Anti-Double-Selling Protection
+              </h3>
+              <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                Off-escrow ERC-721 transfers are blocked at the smart contract level. Once a buyer
+                locks 10% Biyaana, the title cannot be pledged or sold to anyone else.
+              </p>
+            </div>
+
+            <div className="space-y-2">
+              <div className="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center">
+                <Landmark className="w-4 h-4" aria-hidden="true" />
+              </div>
+              <h3 className="text-base font-bold text-slate-900">
+                Automated FBR 236C &amp; 236K Splits
+              </h3>
+              <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                Withholding taxes for Filers and Non-Filers, plus Housing Society NOC fees, are
+                calculated on-chain and routed to treasury addresses in the same block as title
+                transfer.
+              </p>
+            </div>
+
+            <div className="space-y-2">
+              <div className="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center">
+                <Gavel className="w-4 h-4" aria-hidden="true" />
+              </div>
+              <h3 className="text-base font-bold text-slate-900">
+                Judicial Stay &amp; Key Recovery
+              </h3>
+              <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                High Court stay orders freeze disputed deeds immediately and unlock 100% buyer
+                refunds, while biometric consortium recovery protects citizens who lose wallet keys.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Minimalist Institutional Footer */}
+      <footer className="bg-navy-950 text-slate-400 border-t border-white/10 py-10">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs">
+          <div className="flex items-center gap-2.5">
+            <span className="w-6 h-6 rounded-md bg-emerald-500 text-navy-950 font-bold flex items-center justify-center text-xs">
+              M
+            </span>
+            <span className="text-slate-300">
+              <strong className="text-white">Malkiat</strong> — Atomic Real Estate Closing Protocol
+              for Pakistan (Avalanche Fuji • 43113)
+            </span>
+          </div>
+          <div className="flex items-center gap-2 font-mono text-[11px] text-slate-400">
+            <Terminal className="w-3.5 h-3.5 text-emerald-400" aria-hidden="true" />
+            <span>Fuji C-Chain MVP → Sovereign Permissioned Avalanche L1 (ACP-77)</span>
           </div>
         </div>
       </footer>
